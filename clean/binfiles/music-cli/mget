@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+
+music-cli get --current --notify
+

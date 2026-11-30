@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+
+music-cli run --notify
+

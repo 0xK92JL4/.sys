@@ -1,0 +1,4 @@
+#!/usr/bin/env bash
+
+libreoffice /media/mydays.ods
+

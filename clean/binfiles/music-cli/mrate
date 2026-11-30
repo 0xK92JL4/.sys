@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+
+if [ -z "$1" ]; then
+    notify-send "Music CLI" "Usage: mrate <rating>"
+    exit 1
+fi
+
+music-cli rate --current --notify "$1"
+

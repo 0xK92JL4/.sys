@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+
+PID_FILE="/tmp/.status_bar.pid"
+STATUS_BAR="$HOME/.sys/statusbar/status_bar.sh"
+
+if [ -f "$PID_FILE" ] && kill -0 $(cat "$PID_FILE") 2>/dev/null; then
+    kill -SIGUSR1 $(cat "$PID_FILE")
+else
+	"$STATUS_BAR" &
+fi
+

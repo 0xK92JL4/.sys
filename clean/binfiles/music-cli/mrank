@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+
+if [ -z "$1" ]; then
+    notify-send "Music CLI" "Usage: mrank <rank>"
+    exit 1
+fi
+
+music-cli rank --current --notify "$1"
+
