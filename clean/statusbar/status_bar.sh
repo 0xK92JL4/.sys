@@ -2,7 +2,7 @@
 
 PID_FILE="/tmp/status_bar.pid"
 STATUS_DIR="$HOME/.sys/statusbar"
-SEPARATOR="╎"
+SEPARATOR="┆"
 
 printf '%s\n' "$$" > "$PID_FILE"
 

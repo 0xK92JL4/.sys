@@ -1,38 +1,54 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-PID_FILE="/tmp/status_bar.pid"
-echo $$ > "$PID_FILE"
+STATUS_DIR="$HOME/.sys/statusbar"
+PID_FILE="${XDG_RUNTIME_DIR:-/tmp}/status_bar_${UID}.pid"
+
+SEPARATOR="┆"
 
 update_status() {
-    time_str=$($HOME/.sys/statusbar/time.sh)
-    updates=$($HOME/.sys/statusbar/new_package_count.sh)
-    song=$($HOME/.sys/statusbar/current_song.sh)
+    local time_str updates song status module
 
-    xsetroot -name "$song $updates $time_str"
-}
+    time_str=$("$STATUS_DIR/time.sh")
+    updates=$("$STATUS_DIR/new_package_count.sh")
+    song=$("$STATUS_DIR/current_song.sh")
 
-# ===== CMUS listener in background =====
-(
-    last_song=""
-    while true; do
-        song=$(cmus-remote -Q 2>/dev/null | grep "^tag title " | cut -d' ' -f3-)
+    status=
 
-        if [ "$song" != "$last_song" ]; then
-            last_song="$song"
-            reload_status_bar
+    for module in "$song" "$updates" "$time_str"; do
+        [[ -n $module ]] || continue
+
+        if [[ -n $status ]]; then
+            status+=" $SEPARATOR "
         fi
 
-        sleep 5
+        status+=$module
     done
-) &
 
-trap 'update_status' SIGUSR1
+    xsetroot -name "$status"
+}
+
+cleanup() {
+    if [[ -f $PID_FILE ]] && [[ $(<"$PID_FILE") == "$$" ]]; then
+        rm -f "$PID_FILE"
+    fi
+}
+
+#
+# MAIN
+#
+
+# Store PID for reload
+printf '%s\n' "$$" > "$PID_FILE"
+
+trap cleanup EXIT
+trap 'exit 0' INT TERM
+trap update_status USR1
 
 update_status
 
 while true; do
-    seconds_until_next_minute=$((60 - $(date +%S)))
-    sleep $seconds_until_next_minute &
-    wait $!
+    seconds_until_next_minute=$((60 - 10#$(date +%S)))
+    sleep "$seconds_until_next_minute"
     update_status
 done
+

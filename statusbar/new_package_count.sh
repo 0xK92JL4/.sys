@@ -1,9 +1,10 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-updates=$(checkupdates 2>/dev/null | wc -l)
+updates=$(checkupdates 2>/dev/null) || exit 0
 
-if [ "$updates" -gt 0 ]; then
-    echo "📥 $updates |"
-else
-    echo ""
+count=$(awk 'NF { n++ } END { print n+0 }' <<< "$updates")
+
+if (( count > 0 )); then
+    printf '📥 %d\n' "$count"
 fi
+

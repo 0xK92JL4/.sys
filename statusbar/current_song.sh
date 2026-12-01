@@ -1,16 +1,20 @@
-#!/bin/bash
+#!/usr/bin/env bash
 
-if cmus-remote -Q >/dev/null 2>&1; then
-    artist=$(cmus-remote -Q | grep '^tag artist ' | sed 's/tag artist //')
-    title=$(cmus-remote -Q | grep '^tag title ' | sed 's/tag title //')
+info=$(cmus-remote -Q 2>/dev/null) || exit 0
 
-    if [ -n "$artist" ] && [ -n "$title" ]; then
-        echo "🎵 $artist - $title |"
-    elif [ -n "$title" ]; then
-        echo "🎵 $title |"
-    else
-        echo ""
-    fi
-else
-    echo ""
+artist=
+title=
+
+while IFS= read -r line; do
+    case "$line" in
+        "tag artist "*) artist=${line#tag artist } ;;
+        "tag title "*)  title=${line#tag title } ;;
+    esac
+done <<< "$info"
+
+if [[ -n $artist && -n $title ]]; then
+    printf '🎵 %s — %s\n' "$artist" "$title"
+elif [[ -n $title ]]; then
+    printf '🎵 %s\n' "$title"
 fi
+
