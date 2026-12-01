@@ -1,4 +1,3 @@
-config/cmus/**
 config/pulse/cookie
 config/pulse/*.tdb
 config/pulse/*-default-*

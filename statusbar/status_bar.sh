@@ -37,6 +37,12 @@ cleanup() {
 # MAIN
 #
 
+# Avoid duplicate launch
+LOCK_FILE="${XDG_RUNTIME_DIR:-/tmp}/status_bar_${UID}.lock"
+
+exec 9>"$LOCK_FILE"
+flock -n 9 || exit 0
+
 # Store PID for reload
 printf '%s\n' "$$" > "$PID_FILE"
 
@@ -48,7 +54,14 @@ update_status
 
 while true; do
     seconds_until_next_minute=$((60 - 10#$(date +%S)))
-    sleep "$seconds_until_next_minute"
-    update_status
-done
 
+    sleep "$seconds_until_next_minute" &
+    sleep_pid=$!
+
+    wait_status=0
+    wait "$sleep_pid" || wait_status=$?
+
+    if (( wait_status == 0 )); then
+        update_status
+    fi
+done

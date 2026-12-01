@@ -7,17 +7,11 @@
 "amixer set Master 1%-"
   XF86AudioLowerVolume
 
-"playerctl previous ; reload_status_bar"
+"playerctl previous"
     XF86AudioPrev
 
-"playerctl next ; reload_status_bar"
+"playerctl next"
     XF86AudioNext
 
 "playerctl play-pause"
     XF86AudioPlay
-
-"sn"
-  End
-
-"rn"
-  Home
