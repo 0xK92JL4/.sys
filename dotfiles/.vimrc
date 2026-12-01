@@ -4,6 +4,8 @@ syntax on
 filetype indent on
 colorscheme koehler
 
+nnoremap <Space>e :Explore<CR>
+
 set is hls
 set expandtab
 set tabstop=4
