@@ -4,45 +4,47 @@ export TZ=Europe/Paris
 
 url="https://www.google.com"
 cache="${XDG_RUNTIME_DIR:-/tmp}/time_offset_${UID}"
+bar_pid_file="${XDG_RUNTIME_DIR:-/tmp}/status_bar_${UID}.pid"
 
-sync_interval=300
+sync_interval=3600
 retry_interval=30
 
-offset=0
-last_ok=0
-last_try=0
-
+offset=0 last_ok=0 last_try=0
 if [[ -r $cache ]]; then
     read -r offset last_ok last_try < "$cache"
-
     [[ $offset =~ ^-?[0-9]+$ ]] || offset=0
-    [[ $last_ok =~ ^[0-9]+$ ]] || last_ok=0
+    [[ $last_ok =~ ^[0-9]+$ ]]  || last_ok=0
     [[ $last_try =~ ^[0-9]+$ ]] || last_try=0
 fi
 
-if (( EPOCHSECONDS - last_ok >= sync_interval &&
-      EPOCHSECONDS - last_try >= retry_interval )); then
-
-    before=$EPOCHSECONDS
-    last_try=$before
+sync_time() {
+    local before=$EPOCHSECONDS hdr server new_offset new_ok=$last_ok
 
     hdr=$(curl -fsSI --connect-timeout 2 --max-time 3 "$url" 2>/dev/null |
         tr -d '\r' |
         sed -n 's/^date: //Ip')
 
-    if [[ -n $hdr ]] &&
-        server=$(date -d "$hdr" +%s 2>/dev/null); then
-
-        offset=$(( server - (before + EPOCHSECONDS) / 2 ))
-        last_ok=$EPOCHSECONDS
+    if [[ -n $hdr ]] && server=$(date -d "$hdr" +%s 2>/dev/null); then
+        new_offset=$(( server - (before + EPOCHSECONDS) / 2 ))
+        new_ok=$EPOCHSECONDS
+    else
+        new_offset=$offset
     fi
 
-    tmp=$(mktemp "${cache}.XXXXXX") || exit 1
+    printf '%s %s %s\n' "$new_offset" "$new_ok" "$before" > "$cache.$$" &&
+        mv -f "$cache.$$" "$cache"
 
-    printf '%s %s %s\n' \
-        "$offset" "$last_ok" "$last_try" > "$tmp"
+    if (( new_ok != last_ok )) && [[ -r $bar_pid_file ]]; then
+        read -r pid < "$bar_pid_file"
+        [[ $pid =~ ^[0-9]+$ ]] && kill -USR1 "$pid" 2>/dev/null
+    fi
+}
 
-    mv -f "$tmp" "$cache"
+if (( EPOCHSECONDS - last_ok >= sync_interval &&
+      EPOCHSECONDS - last_try >= retry_interval )); then
+    ( flock -n 9 || exit 0; sync_time ) \
+        9>"$cache.lock" >/dev/null 2>&1 &
+    disown
 fi
 
 if (( last_ok > 0 )); then

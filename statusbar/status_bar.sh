@@ -2,8 +2,11 @@
 
 STATUS_DIR="$HOME/.sys/statusbar"
 PID_FILE="${XDG_RUNTIME_DIR:-/tmp}/status_bar_${UID}.pid"
+LOCK_FILE="${XDG_RUNTIME_DIR:-/tmp}/status_bar_${UID}.lock"
 
 SEPARATOR="┆"
+
+sleep_pid=
 
 update_status() {
     local time_str updates song status module
@@ -28,6 +31,8 @@ update_status() {
 }
 
 cleanup() {
+    [[ -n $sleep_pid ]] && kill "$sleep_pid" 2>/dev/null
+
     if [[ -f $PID_FILE ]] && [[ $(<"$PID_FILE") == "$$" ]]; then
         rm -f "$PID_FILE"
     fi
@@ -38,8 +43,6 @@ cleanup() {
 #
 
 # Avoid duplicate launch
-LOCK_FILE="${XDG_RUNTIME_DIR:-/tmp}/status_bar_${UID}.lock"
-
 exec 9>"$LOCK_FILE"
 flock -n 9 || exit 0
 
@@ -52,16 +55,19 @@ trap update_status USR1
 
 update_status
 
-while true; do
-    seconds_until_next_minute=$((60 - 10#$(date +%S)))
+REFRESH=5   # must divide 60 (REFRESH % 60 == 0)
 
-    sleep "$seconds_until_next_minute" &
+while true; do
+    printf -v now '%(%s)T' -1
+    sleep $(( REFRESH - now % REFRESH )) 9>&- &
     sleep_pid=$!
 
-    wait_status=0
-    wait "$sleep_pid" || wait_status=$?
-
-    if (( wait_status == 0 )); then
+    if wait "$sleep_pid"; then
         update_status
+    else
+        kill "$sleep_pid" 2>/dev/null
     fi
+
+    sleep_pid=
 done
+
