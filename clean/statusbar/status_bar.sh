@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 
-PID_FILE="/tmp/status_bar.pid"
 STATUS_DIR="$HOME/.sys/statusbar"
+PID_FILE="${XDG_RUNTIME_DIR:-/tmp}/status_bar_${UID}.pid"
+LOCK_FILE="${XDG_RUNTIME_DIR:-/tmp}/status_bar_${UID}.lock"
+
 SEPARATOR="┆"
 
-printf '%s\n' "$$" > "$PID_FILE"
-
-listener_pid=
+sleep_pid=
 
 update_status() {
     local time_str updates song status module
@@ -17,7 +17,7 @@ update_status() {
 
     status=
 
-    for module in "$updates" "$song" "$time_str"; do
+    for module in "$song" "$updates" "$time_str"; do
         [[ -n $module ]] || continue
 
         if [[ -n $status ]]; then
@@ -31,47 +31,43 @@ update_status() {
 }
 
 cleanup() {
-    if [[ -n $listener_pid ]]; then
-        kill "$listener_pid" 2>/dev/null || true
-        wait "$listener_pid" 2>/dev/null || true
-    fi
+    [[ -n $sleep_pid ]] && kill "$sleep_pid" 2>/dev/null
 
     if [[ -f $PID_FILE ]] && [[ $(<"$PID_FILE") == "$$" ]]; then
         rm -f "$PID_FILE"
     fi
 }
 
+#
+# MAIN
+#
+
+# Avoid duplicate launch
+exec 9>"$LOCK_FILE"
+flock -n 9 || exit 0
+
+# Store PID for reload
+printf '%s\n' "$$" > "$PID_FILE"
+
 trap cleanup EXIT
 trap 'exit 0' INT TERM
 trap update_status USR1
 
-# CMUS listener
-main_pid=$$
-
-(
-    last_song=
-
-    while true; do
-        song=$(cmus-remote -Q 2>/dev/null |
-            grep -E '^tag (artist|title) ')
-
-        if [[ $song != "$last_song" ]]; then
-            last_song=$song
-            kill -USR1 "$main_pid" 2>/dev/null || exit
-        fi
-
-        sleep 5
-    done
-) &
-
-listener_pid=$!
-
-# Main loop
 update_status
 
+REFRESH=5   # must divide 60 (REFRESH % 60 == 0)
+
 while true; do
-    seconds_until_next_minute=$((60 - 10#$(date +%S)))
-    sleep "$seconds_until_next_minute"
-    update_status
+    printf -v now '%(%s)T' -1
+    sleep $(( REFRESH - now % REFRESH )) 9>&- &
+    sleep_pid=$!
+
+    if wait "$sleep_pid"; then
+        update_status
+    else
+        kill "$sleep_pid" 2>/dev/null
+    fi
+
+    sleep_pid=
 done
 
