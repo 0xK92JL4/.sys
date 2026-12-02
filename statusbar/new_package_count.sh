@@ -2,8 +2,8 @@
 
 cache="${XDG_RUNTIME_DIR:-/tmp}/package_count_${UID}"
 
-sync_interval=50
-retry_interval=25
+sync_interval=10
+retry_interval=5
 
 count=0
 last_ok=0
