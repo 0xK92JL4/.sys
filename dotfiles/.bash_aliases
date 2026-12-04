@@ -127,7 +127,7 @@ alias gd='git diff'
 alias gp='git push'
 alias gl='git pull'
 alias ls='ls --color=auto'
-alias tree='tree -C'
+alias tree='tree -C --filesfirst'
 alias fs='stat -c%s'
 alias grep='grep --color=auto'
 

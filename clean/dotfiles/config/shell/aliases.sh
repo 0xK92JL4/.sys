@@ -6,7 +6,7 @@
 # Colors
 alias ls='ls --color=auto'
 alias grep='grep --color=auto'
-alias tree='tree -C'
+alias tree='tree -C --filesfirst'
 
 # Git
 alias gcl='git clone'
