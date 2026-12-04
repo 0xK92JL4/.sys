@@ -1,0 +1,11 @@
+! vim: set ft=xdefaults :
+
+!
+! xres
+!
+
+Xft.dpi: 192
+Xcursor.size: 480
+
+dwm.fborderpx: 1
+

@@ -1,0 +1,8 @@
+!
+! Xresources
+!
+
+#include ".config/xres/common"
+#include ".config/xres/theme"
+#include ".config/host/xres"
+
