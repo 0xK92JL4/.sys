@@ -2,7 +2,7 @@
 set -eu
 
 # Chad-OS version
-VERSION="d27m09_2026"
+VERSION="d04m12_2026"
 
 #**************************************************************#
 #                           SETTINGS                           #
@@ -17,7 +17,8 @@ HOME_SIZE="64GiB"
 # System
 HOST_NAME="chad"
 NUSER="ugo"
-EDITOR="vim"
+
+HOST_DIR="hosts/pc"
 
 
 #**************************************************************#
@@ -164,33 +165,39 @@ pacman -Syu --noconfirm \
 pactl set-sink-mute 0 0
 
 # Custom files
-cd $HOME_DIR
+cd "$HOME_DIR"
 git clone https://github.com/0xK92JL4/.sys.git
 
-mkdir -p $HOME_DIR/.local/bin $HOME_DIR/.local/app $HOME_DIR/.config
-cd $HOME_DIR/.local/app
-git clone https://github.com/trapd00r/vidir.git
+mkdir -p "$HOME_DIR/.local/bin"
+mkdir -p "$HOME_DIR/.local/app"
+mkdir -p "$HOME_DIR/.config"
+mkdir -p "$HOME_DIR/.config/pulse"
 
-ln -sf $SYS_DIR/dotfiles/.* $HOME_DIR
-ln -sf $SYS_DIR/dotfiles/.* /root
-ln -f $SYS_DIR/binfiles/* $HOME_DIR/.local/bin
-ln -sf $SYS_DIR/config/dunst $HOME_DIR/.config
-ln -sf $SYS_DIR/config/pulse/equalizer-presets.tdb $HOME_DIR/.config/pulse/equalizer-presets.tdb
-ln -sf $SYS_DIR/config/pulse/equalizer-state.tdb $HOME_DIR/.config/pulse/equalizer-state.tdb
-ln -f $HOME_DIR/.local/app/vidir/bin/vidir $HOME_DIR/.local/bin
+# Home dotfiles
+ln -sfnT "$SYS_DIR/dotfiles/bashrc" "$HOME_DIR/.bashrc"
+ln -sfnT "$SYS_DIR/dotfiles/gitconfig" "$HOME_DIR/.gitconfig"
+ln -sfnT "$SYS_DIR/dotfiles/vimrc" "$HOME_DIR/.vimrc"
+ln -sfnT "$SYS_DIR/dotfiles/xbindkeysrc" "$HOME_DIR/.xbindkeysrc"
+ln -sfnT "$SYS_DIR/dotfiles/xinitrc" "$HOME_DIR/.xinitrc"
+ln -sfnT "$SYS_DIR/dotfiles/Xresources" "$HOME_DIR/.Xresources"
 
-touch $HOME_DIR/.notes
+# Config directories
+ln -sfnT "$SYS_DIR/dotfiles/config/dunst" "$HOME_DIR/.config/dunst"
+ln -sfnT "$SYS_DIR/dotfiles/config/shell" "$HOME_DIR/.config/shell"
+ln -sfnT "$SYS_DIR/dotfiles/config/statusbar" "$HOME_DIR/.config/statusbar"
+ln -sfnT "$SYS_DIR/dotfiles/config/vim" "$HOME_DIR/.config/vim"
+ln -sfnT "$SYS_DIR/dotfiles/config/xres" "$HOME_DIR/.config/xres"
+ln -sfnT "$SYS_DIR/dotfiles/config/cmus" "$HOME_DIR/.config/cmus"
 
-# cmus theme
-mkdir -p /usr/share/cmus
-cp $SYS_DIR/other/*.theme /usr/share/cmus
+# Host configuration
+ln -sfnT "$SYS_DIR/$HOST_DIR" "$HOME_DIR/.config/host"
 
-# ENV variable
-cat >> /etc/environment <<-ENVIRONMENT
-	NUSER="$NUSER"
-	CHAD_OS="$VERSION"
-	EDITOR="$EDITOR"
-ENVIRONMENT
+# PulseAudio equalizer
+ln -sfn "$SYS_DIR/dotfiles/config/pulse/equalizer-presets.tdb" \
+    "$HOME_DIR/.config/pulse/equalizer-presets.tdb"
+
+ln -sfn "$SYS_DIR/dotfiles/config/pulse/equalizer-state.tdb" \
+    "$HOME_DIR/.config/pulse/equalizer-state.tdb"
 
 # install font
 mkdir -p /home/$NUSER/Downloads
@@ -198,11 +205,16 @@ curl -L -o /home/$NUSER/Downloads/Hack.zip https://github.com/ryanoasis/nerd-fon
 unzip /home/$NUSER/Downloads/Hack.zip -d /usr/share/fonts/
 rm -rf /home/$NUSER/Downloads/Hack.zip
 
+# music-cli
+make -C "$SYS_DIR/softwares/music-cli" clean install
+
 # Suckless build
-cd "$SYS_DIR/suckless/dwm" && make clean install
-cd "$SYS_DIR/suckless/st" && make clean install
-cd "$SYS_DIR/suckless/dmenu" && make clean install
-cd "$SYS_DIR/suckless/slock" && make clean install
+cd "$SYS_DIR/softwares/suckless/dwm" && make clean install
+cd "$SYS_DIR/softwares/suckless/st" && make clean install
+cd "$SYS_DIR/softwares/suckless/dmenu" && make clean install
+cd "$SYS_DIR/softwares/suckless/slock" && make clean install
+
+# Set home ownership
 chown -R "$NUSER:$NUSER" /home/$NUSER/
 groupadd -f nogroup
 
