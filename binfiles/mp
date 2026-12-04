@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
 
-music-cli run --notify
+music-cli run --new-window --notify
 
