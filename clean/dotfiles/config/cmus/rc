@@ -1,0 +1,8 @@
+
+"
+" rc
+"
+
+set status_display_program=/home/YOUR_USER/.sys/statusbar/cmus_event.sh
+
+colorscheme red

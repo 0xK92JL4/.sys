@@ -22,4 +22,4 @@ set color_win_inactive_sel_bg=235
 set color_win_inactive_sel_fg=196
 set color_win_dir=196
 
-" vim: set ft=sh :
+" vim: set ft=cmusrc :

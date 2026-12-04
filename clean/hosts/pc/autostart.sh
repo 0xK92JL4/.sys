@@ -1,0 +1,7 @@
+
+#
+# autostart.sh
+#
+
+discord &
+
