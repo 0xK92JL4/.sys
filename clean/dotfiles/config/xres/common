@@ -1,0 +1,10 @@
+! vim: set ft=xdefaults :
+
+!
+! common 
+!
+
+Xft.dpi: 168
+Xft.antialias: true
+Xft.hinting: true
+Xft.rgba: rgb

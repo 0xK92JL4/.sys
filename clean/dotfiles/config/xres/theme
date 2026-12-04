@@ -1,16 +1,8 @@
-! ==========================================
-!        Default Theme (Black Red)
-! ==========================================
+! vim: set filetype=xdefaults :
 
-
-! ==========================================
-! Screen Conf
-! ==========================================
-
-Xft.dpi: 168
-Xft.antialias: true
-Xft.hinting: true
-Xft.rgba: rgb
+!
+! theme
+!
 
 ! ==========================================
 ! DWM
@@ -140,6 +132,7 @@ st.color15: white
 st.color256: #cccccc
 st.color257: #555555
 
+
 ! ==========================================
 ! SVKBD
 ! ==========================================
@@ -190,13 +183,11 @@ svkbd.overlayshiftbackground: #2d333b
 svkbd.windowforeground: #e6edf3
 svkbd.windowbackground: #111315
 
+
 ! ==========================================
-! SLOCK — Black / Red
+! SLOCK
 ! ==========================================
 
 slock.init: #000000
 slock.input: #000000
 slock.failed: #000000
-
-
-! vim: set filetype=xdefaults :
