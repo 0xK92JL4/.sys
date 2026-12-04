@@ -1,3 +1,6 @@
+#
+# ~/.bashrc
+#
 
 # Stop if non-interactive
 [[ $- != *i* ]] && return

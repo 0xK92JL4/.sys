@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 
-STATUS_DIR="$HOME/.sys/statusbar"
+STATUS_DIR="$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")"
 PID_FILE="${XDG_RUNTIME_DIR:-/tmp}/status_bar_${UID}.pid"
 LOCK_FILE="${XDG_RUNTIME_DIR:-/tmp}/status_bar_${UID}.lock"
 

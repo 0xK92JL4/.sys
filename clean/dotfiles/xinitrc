@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+
+#
+# ~/.xinitrc
+#
+
+. "$HOME/.config/shell/exports.sh"
+
+host="$HOME/.config/host"
+[ -r "$host/env" ]        && . "$host/env"
+
+systemctl --user import-environment DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP
+dbus-update-activation-environment --systemd DISPLAY XAUTHORITY XDG_CURRENT_DESKTOP
+
+# Display and DPI
+[ -r "$host/display.sh" ] && . "$host/display.sh"
+xrdb -merge "$HOME/.Xresources"
+
+# Common setup
+xwallpaper --zoom "$HOME/.wp.png"
+xset r rate 250 50
+setxkbmap -option caps:escape
+xbindkeys &
+unclutter -idle 1 &
+numlockx &
+dunst &
+"$HOME/.config/statusbar/status_bar.sh" &
+
+# Per-machine apps
+[ -r "$host/autostart.sh" ] && . "$host/autostart.sh"
+
+exec dwm

@@ -1,3 +1,6 @@
+"
+" ~/.vimrc
+"
 
 " Load config files
 let s:config_home = empty($XDG_CONFIG_HOME)
