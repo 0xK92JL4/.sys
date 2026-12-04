@@ -1,3 +1,9 @@
+# vim: set ft=conf :
+
+#
+# xbindkeysrc
+#
+
 "amixer set Master toggle"
   XF86AudioMute
 

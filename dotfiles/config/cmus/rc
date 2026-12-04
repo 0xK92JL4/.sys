@@ -1,0 +1,8 @@
+
+"
+" rc
+"
+
+set status_display_program=/home/ugo/.config/cmus/cmus_event.sh
+
+colorscheme /home/ugo/.config/cmus/red.theme

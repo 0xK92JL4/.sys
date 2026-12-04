@@ -1,3 +1,0 @@
-colorscheme red
-
-set status_display_program=/home/ugo/.sys/statusbar/cmus_event.sh
