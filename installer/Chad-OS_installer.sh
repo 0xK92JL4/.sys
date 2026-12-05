@@ -200,7 +200,8 @@ ln -sfn "$SYS_DIR/dotfiles/config/pulse/equalizer-state.tdb" \
 
 # install font
 mkdir -p /home/$NUSER/Downloads
-curl -L -o /home/$NUSER/Downloads/Hack.zip https://github.com/ryanoasis/nerd-fonts/releases/download/v3.2.0/Hack.zip
+curl -fL -o "/home/$NUSER/Downloads/Hack.zip" \
+    https://github.com/ryanoasis/nerd-fonts/releases/latest/download/Hack.zip
 unzip /home/$NUSER/Downloads/Hack.zip -d /usr/share/fonts/
 rm -rf /home/$NUSER/Downloads/Hack.zip
 
