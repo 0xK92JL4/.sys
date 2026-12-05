@@ -152,17 +152,14 @@ pacman-key --populate archlinux
 
 # Install programs
 pacman -Syu --noconfirm \
-    alsa-utils arch-install-scripts cmake cmus ctags \
-    discord dunst firefox fontconfig freetype2 glfw htop \
-    keepassxc libmad libreoffice-fresh libx11 libxft libxinerama \
-    lldb man-db man-pages mupdf noto-fonts-cjk noto-fonts-emoji \
-    ntfs-3g numlockx openssh pacman-contrib pavucontrol picard \
-    playerctl pulseaudio pulseaudio-alsa pulseaudio-equalizer \
-    rclone restic tree unclutter unzip valgrind vim xbindkeys xclip \
-    xf86-video-vesa xorg xorg-xinit xwallpaper zip zoxide
-
-# Audio
-pactl set-sink-mute 0 0
+    alsa-utils anki arch-install-scripts cmake cmus ctags discord \
+    dunst firefox fontconfig freetype2 glfw htop keepassxc libmad \
+    libreoffice-fresh libutf8proc libx11 libxft libxinerama lldb \
+    man-db man-pages mupdf noto-fonts-cjk noto-fonts-emoji ntfs-3g \
+    numlockx openssh pacman-contrib pavucontrol picard playerctl \
+    pulseaudio pulseaudio-alsa pulseaudio-equalizer rclone restic \
+    tree unclutter unzip valgrind vim xbindkeys xclip xf86-video-vesa \
+    xorg xorg-xinit xwallpaper zip zoxide
 
 # Custom files
 cd "$HOME_DIR"
@@ -180,6 +177,7 @@ ln -sfnT "$SYS_DIR/dotfiles/vimrc" "$HOME_DIR/.vimrc"
 ln -sfnT "$SYS_DIR/dotfiles/xbindkeysrc" "$HOME_DIR/.xbindkeysrc"
 ln -sfnT "$SYS_DIR/dotfiles/xinitrc" "$HOME_DIR/.xinitrc"
 ln -sfnT "$SYS_DIR/dotfiles/Xresources" "$HOME_DIR/.Xresources"
+ln -sfnT "$SYS_DIR/wallpaper/kaneki-lize.png" "$HOME_DIR/.wp.png"
 
 # Config directories
 ln -sfnT "$SYS_DIR/dotfiles/config/dunst" "$HOME_DIR/.config/dunst"
@@ -206,7 +204,8 @@ unzip /home/$NUSER/Downloads/Hack.zip -d /usr/share/fonts/
 rm -rf /home/$NUSER/Downloads/Hack.zip
 
 # music-cli
-make -C "$SYS_DIR/softwares/music-cli" clean install
+runuser -u "$NUSER" -- env HOME="$HOME_DIR" \
+    make -C "$SYS_DIR/softwares/music-cli" clean install
 
 # Suckless build
 cd "$SYS_DIR/softwares/suckless/dwm" && make clean install
