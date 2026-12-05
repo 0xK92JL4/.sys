@@ -172,6 +172,7 @@ mkdir -p "$HOME_DIR/.config/pulse"
 
 # Home dotfiles
 ln -sfnT "$SYS_DIR/dotfiles/bashrc" "$HOME_DIR/.bashrc"
+ln -sfnT "$SYS_DIR/dotfiles/bash_profile" "$HOME_DIR/.bash_profile"
 ln -sfnT "$SYS_DIR/dotfiles/gitconfig" "$HOME_DIR/.gitconfig"
 ln -sfnT "$SYS_DIR/dotfiles/vimrc" "$HOME_DIR/.vimrc"
 ln -sfnT "$SYS_DIR/dotfiles/xbindkeysrc" "$HOME_DIR/.xbindkeysrc"
