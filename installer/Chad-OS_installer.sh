@@ -204,6 +204,7 @@ unzip /home/$NUSER/Downloads/Hack.zip -d /usr/share/fonts/
 rm -rf /home/$NUSER/Downloads/Hack.zip
 
 # music-cli
+chown -R "$NUSER:$NUSER" "$SYS_DIR"
 runuser -u "$NUSER" -- env HOME="$HOME_DIR" \
     make -C "$SYS_DIR/softwares/music-cli" clean install
 
