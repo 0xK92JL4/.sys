@@ -34,6 +34,15 @@ autocmd FileType yaml setlocal
             \ expandtab
 
 " -----------------------------------
+" Nix 
+" -----------------------------------
+autocmd FileType nix setlocal
+            \ tabstop=2
+            \ shiftwidth=2
+            \ softtabstop=2
+            \ expandtab
+
+" -----------------------------------
 " Python
 " -----------------------------------
 autocmd FileType python setlocal

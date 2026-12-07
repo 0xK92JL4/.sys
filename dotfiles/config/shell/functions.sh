@@ -3,6 +3,10 @@
 # functions.sh
 #
 
+mkcd() {
+    mkdir -p -- "$1" && cd -- "$1"
+}
+
 hh() {
     df -h "$HOME"
     printf '\nSome heavy files:\n'
@@ -31,5 +35,22 @@ ytmp3() {
         --output "%(title)s.%(ext)s" \
         --no-playlist \
         "$1"
+}
+
+cpallhere() {
+    local file
+
+    while IFS= read -r -d '' file; do
+        printf '[%s]\n' "$file"
+
+        if file --mime-encoding "$file" | grep -q 'binary'; then
+            printf '<binary>\n'
+        else
+            cat -- "$file"
+            printf '\n'
+        fi
+
+        printf '\n'
+    done < <(find . -type f -print0) | xclip -selection clipboard
 }
 
