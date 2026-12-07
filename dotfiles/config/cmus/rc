@@ -3,6 +3,6 @@
 # rc
 #
 
-set status_display_program=/home/ugo/.config/statusbar/cmus_event.sh
+set status_display_program=reload-status-bar
 
 colorscheme red
