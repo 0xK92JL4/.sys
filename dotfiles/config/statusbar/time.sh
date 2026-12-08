@@ -18,7 +18,6 @@ if [[ -r $cache ]]; then
     [[ $base =~ ^[0-9]+$ ]]     || base=0
     [[ $last_ok =~ ^[0-9]+$ ]]  || last_ok=0
     [[ $last_try =~ ^[0-9]+$ ]] || last_try=0
-    (( last_try > up )) && base=0 last_ok=0 last_try=0
 fi
 
 sync_time() {
