@@ -14,7 +14,7 @@ dbus-update-activation-environment --systemd DISPLAY XAUTHORITY XDG_CURRENT_DESK
 
 # Display and DPI
 [ -r "$host/display.sh" ] && . "$host/display.sh"
-xrdb -merge "$HOME/.Xresources"
+xrdb -I"$HOME" -merge "$HOME/.Xresources"
 
 # Common setup
 xwallpaper --zoom "$HOME/.wp.png"
